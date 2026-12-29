@@ -490,59 +490,82 @@ function App() {
         </p>
       </section>
 
-      {/* TEAM KPI CARDS */}
-      <section className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        {[
-          {
-            title: "Total Activity Events",
-            value: totalEvents,
-            detail: "Across all developers",
-            label: "ACT",
-            color: "border-blue-500",
-            badge: "blue",
-          },
-          {
-            title: "Total Coding Time",
-            value: `${(totalCodingMinutes / 60).toFixed(1)} hrs`,
-            detail: "Recorded coding duration",
-            label: "TIME",
-            color: "border-cyan-500",
-            badge: "cyan",
-          },
-          {
-            title: "Potential Flow Blocks",
-            value: totalFlowBlocks,
-            detail: "At least 90 coding minutes",
-            label: "FLOW",
-            color: "border-emerald-500",
-            badge: "emerald",
-          },
-          {
-            title: "Average Load Indicator",
-            value: `${averageLoad}/100`,
-            detail: "Activity-based proxy",
-            label: "LOAD",
-            color: "border-amber-500",
-            badge: "amber",
-          },
-        ].map((item) => (
-          <Card
-            key={item.title}
-            className={`border-l-4 ${item.color} bg-slate-900 ring-1 ring-slate-800 transition duration-200 hover:-translate-y-1 hover:ring-slate-600`}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <Text>{item.title}</Text>
-              <Badge color={item.badge}>{item.label}</Badge>
-            </div>
+      
+{/* TEAM KPI CARDS */}
+<section className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+  {[
+    {
+      title: "Total Activity Events",
+      value: totalEvents,
+      detail: "Across all developers",
+      label: "ACT",
+      color: "border-blue-500",
+      badge: "blue",
+      glow: "bg-blue-500/10",
+    },
+    {
+      title: "Total Coding Time",
+      value: `${(totalCodingMinutes / 60).toFixed(1)} hrs`,
+      detail: "Recorded coding duration",
+      label: "TIME",
+      color: "border-cyan-500",
+      badge: "green",
+      glow: "bg-green-500/10",
+    },
+    {
+      title: "Potential Flow Blocks",
+      value: totalFlowBlocks,
+      detail: "At least 90 coding minutes",
+      label: "FLOW",
+      color: "border-emerald-500",
+      badge: "emerald",
+      glow: "bg-emerald-500/10",
+    },
+    {
+      title: "Average Load Indicator",
+      value: `${averageLoad}/100`,
+      detail: "Activity-based proxy",
+      label: "LOAD",
+      color: "border-amber-500",
+      badge: "amber",
+      glow: "bg-amber-500/10",
+    },
+  ].map((item) => (
+    <Card
+      key={item.title}
+      className={`group relative overflow-hidden border-l-4 ${item.color} bg-slate-900 ring-1 ring-slate-800 transition-all duration-300 hover:-translate-y-2 hover:ring-slate-600 hover:shadow-xl`}
+    >
+      {/* Decorative background glow */}
+      <div
+        className={`pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full ${item.glow} opacity-60 blur-2xl transition-all duration-500 group-hover:scale-150 group-hover:opacity-100`}
+      />
 
-            <Metric className="mt-3 text-white">
-              {item.value}
-            </Metric>
+      {/* Card content */}
+      <div className="relative z-10">
+        <div className="flex items-start justify-between gap-3">
+          <Text>{item.title}</Text>
 
-            <Text className="mt-2">{item.detail}</Text>
-          </Card>
-        ))}
-      </section>
+          <Badge color={item.badge}>
+            {item.label}
+          </Badge>
+        </div>
+
+      <Metric className="kpi-value mt-3 text-white transition-colors duration-300 group-hover:text-cyan-300">
+          {item.value}
+        </Metric>
+
+        <Text className="mt-2">
+          {item.detail}
+        </Text>
+      </div>
+
+      {/* Bottom accent line */}
+      <div
+        className={`absolute bottom-0 left-0 h-[2px] w-0 ${item.color.replace("border-", "bg-")} transition-all duration-500 group-hover:w-full`}
+      />
+    </Card>
+  ))}
+</section>
 
       {/* DEVELOPER SELECTION */}
       <section className="mb-8">

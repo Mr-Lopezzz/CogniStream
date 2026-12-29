@@ -63,6 +63,20 @@ body {
 button {
   cursor: pointer;
   font-family: inherit;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+button:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
+}
+
+button:active {
+  transform: scale(0.98);
 }
 
 ::selection {
@@ -139,27 +153,6 @@ small {
 }
 
 /* ========================================
-   BUTTONS
-======================================== */
-
-button {
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.2s ease;
-}
-
-button:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--accent-cyan);
-  outline-offset: 3px;
-}
-
-button:active {
-  transform: scale(0.98);
-}
-
-/* ========================================
    INPUTS AND SELECT MENUS
 ======================================== */
 
@@ -176,7 +169,7 @@ select {
 }
 
 select:hover {
-  border-color: #3b82f6;
+  border-color: var(--accent-blue);
 }
 
 /* ========================================
@@ -198,8 +191,6 @@ select:hover {
   stroke: transparent !important;
 }
 
-/* Bar chart */
-
 .recharts-bar-rectangle {
   fill: #3b82f6 !important;
   transition: opacity 0.2s ease;
@@ -208,8 +199,6 @@ select:hover {
 .recharts-bar-rectangle:hover {
   opacity: 0.8;
 }
-
-/* CogniStream Cognitive Load Distribution */
 
 .recharts-pie-sector:nth-of-type(1) {
   fill: #f43f5e !important;
@@ -220,8 +209,6 @@ select:hover {
   fill: #f59e0b !important;
   stroke: #0f172a !important;
 }
-
-/* Chart tooltip */
 
 .recharts-tooltip-wrapper {
   outline: none;
@@ -261,7 +248,7 @@ tr {
 }
 
 /* ========================================
-   ACCESSIBILITY AND POLISH
+   LINKS AND ACCESSIBILITY
 ======================================== */
 
 a {
@@ -275,18 +262,6 @@ a:hover {
 
 :focus-visible {
   scroll-margin: 20px;
-}
-
-/* Respect reduced-motion preferences */
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
 }
 
 /* ========================================
@@ -304,69 +279,55 @@ a:hover {
 }
 
 /* ========================================
-   ANIMATED DATA FLOW CONNECTORS
+   WORKFLOW CONNECTORS
 ======================================== */
 
 .workflow-grid {
   position: relative;
 }
 
-/* Desktop connectors */
 @media (min-width: 768px) {
   .workflow-grid::before,
   .workflow-grid::after {
     content: "";
     position: absolute;
     top: 50%;
-    width: 20px;
-    height: 3px;
-    z-index: 2;
+    width: 28px;
+    height: 4px;
+    border-radius: 999px;
+    z-index: 5;
     pointer-events: none;
+
     background: linear-gradient(
       90deg,
       transparent,
       #22d3ee,
       #60a5fa,
+      #22d3ee,
       transparent
     );
+
     background-size: 200% 100%;
+
+    box-shadow:
+      0 0 6px rgba(34, 211, 238, 0.55),
+      0 0 14px rgba(34, 211, 238, 0.25);
+
     animation: dataFlow 1.8s linear infinite;
   }
 
   .workflow-grid::before {
-    left: calc(33.333% - 10px);
+    left: calc(33.333% - 14px);
   }
 
   .workflow-grid::after {
-    left: calc(66.666% - 10px);
+    left: calc(66.666% - 14px);
     animation-delay: 0.9s;
   }
 }
 
-@keyframes dataFlow {
-  0% {
-    background-position: 100% 0;
-    opacity: 0.35;
-  }
-
-  50% {
-    opacity: 1;
-  }
-
-  100% {
-    background-position: -100% 0;
-    opacity: 0.35;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .workflow-grid::before,
-  .workflow-grid::after {
-    animation: none !important;
-  }
-}
 /* ========================================
-   COGNISTREAM PROCESS CARD ANIMATIONS
+   WORKFLOW CARD ANIMATIONS
 ======================================== */
 
 .process-card {
@@ -388,59 +349,61 @@ a:hover {
   transform: translateY(-3px);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .process-card {
-    transition: none;
-  }
-
-  .process-card:hover {
-    transform: none;
-  }
-}
-@media (max-width: 768px) {
-  body {
-    font-size: 13px;
-  }
-
-  ::-webkit-scrollbar {
-    width: 5px;
-  }
-}
 /* ========================================
-   COGNISTREAM ANIMATIONS
+   ANIMATION KEYFRAMES
 ======================================== */
 
-/* Smooth entrance */
+@keyframes dataFlow {
+  0% {
+    background-position: 100% 0;
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    background-position: -100% 0;
+    opacity: 0.35;
+  }
+}
+
 @keyframes fadeInUp {
   from {
     opacity: 0;
     transform: translateY(24px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-/* Floating effect */
 @keyframes float {
   0%, 100% {
     transform: translateY(0);
   }
+
   50% {
     transform: translateY(-8px);
   }
 }
 
-/* Glowing pulse */
 @keyframes pulseGlow {
   0%, 100% {
     box-shadow: 0 0 8px rgba(34, 211, 238, 0.15);
   }
+
   50% {
     box-shadow: 0 0 22px rgba(34, 211, 238, 0.4);
   }
 }
+
+/* ========================================
+   ANIMATION UTILITY CLASSES
+======================================== */
 
 .animate-fade-in-up {
   animation: fadeInUp 0.8s ease-out both;
@@ -454,15 +417,8 @@ a:hover {
   animation: pulseGlow 2.5s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-fade-in-up,
-  .animate-float,
-  .animate-pulse-glow {
-    animation: none !important;
-  }
-}
-
 /* Staggered workflow card entrance */
+
 .workflow-grid .workflow-card:nth-child(1) {
   animation-delay: 0.15s;
 }
@@ -473,4 +429,51 @@ a:hover {
 
 .workflow-grid .workflow-card:nth-child(3) {
   animation-delay: 0.55s;
+}
+
+/* ========================================
+   REDUCED MOTION ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .process-card:hover {
+    transform: none;
+  }
+
+  .workflow-grid::before,
+  .workflow-grid::after {
+    animation: none !important;
+  }
+}
+/* COGNISTREAM KPI VALUE ANIMATION */
+
+.kpi-value {
+  display: inline-block;
+  transition:
+    color 0.3s ease,
+    text-shadow 0.3s ease,
+    transform 0.3s ease;
+}
+
+.kpi-value:hover {
+  color: #67e8f9;
+  text-shadow:
+    0 0 8px rgba(34, 211, 238, 0.35),
+    0 0 18px rgba(34, 211, 238, 0.2);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpi-value {
+    transition: none;
+  }
 }
