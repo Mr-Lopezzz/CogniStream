@@ -4,7 +4,7 @@ CogniStream is a developer activity analytics platform that explores software de
 
 It analyzes coding activity, interruptions, context switching, potential focus periods, and an experimental cognitive-load indicator, then presents the results through an interactive React dashboard.
 
-The platform combines Python-based analytics, Polars data processing, ClickHouse analytical storage, FastAPI backend services, and React dashboard visualization.
+The platform combines Python-based analytics, Polars data processing, Apache Airflow orchestration, ClickHouse analytical storage, FastAPI backend services, and React dashboard visualization.
 
 > **Important:** The current project uses simulated activity data. Flow-state and cognitive-load values are analytical proxies inferred from events; they are not direct, clinical, or validated measurements of a developer's mental state or productivity.
 
@@ -17,6 +17,7 @@ The platform combines Python-based analytics, Polars data processing, ClickHouse
 - Present team-level and individual developer metrics in a dashboard.
 - Convert raw developer activity events into meaningful analytical insights.
 - Store developer activity events and aggregated metrics in ClickHouse.
+- Automate data processing and synchronization through Apache Airflow.
 - Provide analytics through REST API endpoints.
 
 ## Technology Stack
@@ -25,57 +26,59 @@ The platform combines Python-based analytics, Polars data processing, ClickHouse
 |---|---|
 | Programming | Python |
 | Data Processing | Polars, Pandas, NumPy |
+| Workflow Orchestration | Apache Airflow 3.4.1 |
 | Backend API | FastAPI |
 | API Server | Uvicorn |
 | Frontend | React, Vite |
 | UI and Charts | Tailwind CSS, Tremor |
 | Analytical Database | ClickHouse |
 | Database Connectivity | clickhouse-connect |
-| Database Deployment | Docker, Docker Compose |
+| Containerization | Docker, Docker Compose |
 | Configuration | python-dotenv |
 | Automated Testing | Pytest, FastAPI TestClient |
 | Development | VS Code, Python virtual environment, Node.js, npm |
 
 ## System Architecture
 
-CogniStream follows a modular architecture:
+CogniStream follows a modular analytics architecture with automated workflow orchestration.
 
 ```mermaid
 flowchart TD
     A[Mock Developer Activity Generator]
     B[Raw Activity CSV]
-    C[Data Validation and Cleaning]
-    D[Python + Polars Analytics]
-    E[Activity Metrics]
-    F[Flow-State Detection]
-    G[Context-Switch Analysis]
-    H[Cognitive-Load Analysis]
-    I[Dashboard Data Builder]
-    J[Processed Analytics Reports]
-    K[ClickHouse Database]
-    L[FastAPI Backend]
-    M[React + Tremor Dashboard]
+    C[Apache Airflow DAG]
+    D[Data Validation]
+    E[Data Cleaning]
+    F[Python + Polars Analytics]
+    G[Activity Metrics]
+    H[Flow-State Detection]
+    I[Context-Switch Analysis]
+    J[Cognitive-Load Analysis]
+    K[Dashboard Data Builder]
+    L[ClickHouse Database]
+    M[FastAPI Backend]
+    N[React + Tremor Dashboard]
 
     A --> B
     B --> C
     C --> D
     D --> E
-    E --> F
     E --> G
-    F --> H
-    G --> H
+    E --> H
     E --> I
-    F --> I
-    G --> I
-    H --> I
+    G --> J
     I --> J
-    B --> K
+    G --> K
+    H --> K
+    I --> K
     J --> K
-    K <--> L
-    L --> M
+    K --> L
+    B --> L
+    L <--> M
+    M --> N
 ```
 
-*Note: ClickHouse is integrated and currently populated through a separate loading process. Automated Airflow orchestration and synchronization of newly generated analytics are future improvements.*
+Apache Airflow orchestrates the processing workflow, while ClickHouse stores activity events and aggregated developer metrics. FastAPI provides the backend services consumed by the React dashboard.
 
 ## Project Structure
 
@@ -83,11 +86,18 @@ flowchart TD
 CogniStream/
 ├── airflow/
 │   ├── dags/
+│   │   └── cognistream_pipeline.py
 │   ├── logs/
-│   └── plugins/
+│   ├── plugins/
+│   ├── Dockerfile
+│   └── docker-compose.yml
+│
 ├── backend/
 │   ├── main.py
-│   └── clickhouse_client.py
+│   ├── clickhouse_client.py
+│   ├── main_backup.py
+│   └── main_before_developer_events.py
+│
 ├── data/
 │   ├── raw/
 │   │   └── developer_activity.csv
@@ -100,10 +110,12 @@ CogniStream/
 │       ├── context_transition_summary.csv
 │       ├── developer_activity_metrics.csv
 │       └── flow_state_report.csv
+│
 ├── docs/
 │   ├── architecture.md
 │   ├── api_documentation.md
 │   └── methodology.md
+│
 ├── frontend/
 │   ├── public/
 │   └── src/
@@ -112,12 +124,15 @@ CogniStream/
 │       ├── App.css
 │       ├── index.css
 │       └── main.jsx
+│
 ├── infrastructure/
 │   └── clickhouse/
 │       ├── docker-compose.yml
 │       └── .env
+│
 ├── ingestion/
 │   └── mock_data_generator.py
+│
 ├── processing/
 │   ├── data_validator.py
 │   ├── data_cleaner.py
@@ -126,6 +141,7 @@ CogniStream/
 │   ├── context_switch_analyzer.py
 │   ├── cognitive_load_analyzer.py
 │   └── dashboard_data_builder.py
+│
 ├── tests/
 │   ├── test_api.py
 │   ├── test_activity_metrics.py
@@ -135,18 +151,19 @@ CogniStream/
 │   ├── test_data_cleaner.py
 │   ├── test_data_validator.py
 │   └── test_flow_state_detector.py
+│
 ├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
 
-*Note: Apache Airflow directories are reserved for future orchestration work. Airflow DAGs and scheduling are not currently implemented. The local ClickHouse `.env` file contains credentials and must not be committed to version control.*
+Generated files, dependencies, local configuration, and additional development files may not be shown.
 
-The tree shows the main project files and folders. Dependencies, generated files, and additional local configuration may add further entries.
+The ClickHouse `.env` file contains credentials and must never be committed to version control.
 
 ## Technical Documentation
 
-Detailed project documentation is available below:
+Detailed project documentation:
 
 - [System Architecture](docs/architecture.md) — System design, components, database integration, and data flow.
 - [API Documentation](docs/api_documentation.md) — Backend endpoints, response structures, and error handling.
@@ -154,9 +171,9 @@ Detailed project documentation is available below:
 
 ## Data Pipeline
 
-CogniStream follows a multi-stage data processing workflow:
+CogniStream uses a multi-stage analytics workflow:
 
-1. **Mock Data Generation:** Creates 600 simulated developer activity events for five developers.
+1. **Mock Data Generation:** Creates simulated developer activity events for five developers.
 2. **Data Validation:** Checks dataset structure, expected columns, event types, and developer records.
 3. **Data Cleaning:** Parses timestamps, handles invalid or duplicate records, sorts the data, and writes a cleaned CSV.
 4. **Activity Metrics:** Summarizes coding time, commits, Slack messages, meetings, code reviews, CI alerts, breaks, and event totals.
@@ -164,12 +181,93 @@ CogniStream follows a multi-stage data processing workflow:
 6. **Context-Switch Analysis:** Counts transitions between consecutive activity types.
 7. **Cognitive-Load Indicator:** Combines normalized activity indicators into an experimental score and category.
 8. **Dashboard Dataset:** Combines analytical reports into a developer-level CSV dataset.
-9. **ClickHouse Storage:** Stores developer activity events and aggregated dashboard metrics.
+9. **ClickHouse Synchronization:** Loads the latest aggregated dashboard dataset into ClickHouse.
 10. **API and Frontend:** FastAPI retrieves analytics from ClickHouse and provides them to the React dashboard.
+
+## Apache Airflow Orchestration
+
+CogniStream uses Apache Airflow to automate its analytics pipeline.
+
+**DAG name:** `cognistream_pipeline`
+
+**Execution schedule:** Daily (`@daily`)
+
+**Orchestration environment:** Docker-based Apache Airflow 3.4.1.
+
+### DAG Task Workflow
+
+| Task | Responsibility |
+|---|---|
+| validate_raw_data | Validates the raw activity dataset |
+| clean_activity_data | Cleans and prepares activity records |
+| calculate_activity_metrics | Calculates developer activity metrics |
+| detect_flow_states | Identifies potential flow periods |
+| analyze_context_switches | Analyzes activity transitions |
+| analyze_cognitive_load | Calculates experimental load indicators |
+| build_dashboard_dataset | Generates the consolidated dashboard dataset |
+| sync_dashboard_to_clickhouse | Synchronizes dashboard metrics into ClickHouse |
+
+Activity metrics, flow detection, and context-switch analysis execute in parallel after cleaning. Their dependencies are respected before the cognitive-load and dashboard-building stages.
+
+### Running Airflow
+
+From the project root, make sure Docker Desktop is running.
+
+Start the Airflow service:
+
+```powershell
+docker compose -f .\airflow\docker-compose.yml up -d --build
+```
+
+Check the container:
+
+```powershell
+docker ps
+```
+
+Open the local Airflow interface:
+
+http://localhost:8080
+
+### Verify the DAG
+
+List available DAGs:
+
+```powershell
+docker exec cognistream-airflow airflow dags list
+```
+
+Check import errors:
+
+```powershell
+docker exec cognistream-airflow airflow dags list-import-errors
+```
+
+### Trigger the Pipeline Manually
+
+```powershell
+docker exec cognistream-airflow airflow dags trigger cognistream_pipeline
+```
+
+Check DAG runs:
+
+```powershell
+docker exec cognistream-airflow airflow dags list-runs cognistream_pipeline
+```
+
+Check individual task states using the DAG run ID:
+
+```powershell
+docker exec cognistream-airflow airflow tasks states-for-dag-run cognistream_pipeline <DAG_RUN_ID>
+```
+
+The DAG is also configured for daily scheduling.
+
+> **Development security note:** The current standalone Airflow configuration is intended for local development and testing. Production deployment requires stronger authentication, authorization, secret management, and infrastructure configuration.
 
 ## Current Sample Results
 
-The following metrics represent the current simulated dataset:
+The following metrics represent the current simulated dataset.
 
 | Metric | Current Result |
 |---|---:|
@@ -203,7 +301,7 @@ CogniStream uses ClickHouse as its analytical database.
 
 **Database:** `cognistream`
 
-Two primary tables are implemented:
+Two primary tables are implemented.
 
 ### 1. Developer Activity Events
 
@@ -226,14 +324,14 @@ Fields include:
 
 Stores aggregated developer analytics, including:
 
-- Total events and coding events
-- Coding minutes
-- Slack messages and meeting events
-- Context switches
-- Cognitive-load indicators and categories
-- Potential flow blocks
-- Flow coding minutes
-- Flow block rates
+- Total events and coding events.
+- Coding minutes.
+- Slack messages and meeting events.
+- Context switches.
+- Cognitive-load indicators and categories.
+- Potential flow blocks.
+- Flow coding minutes.
+- Flow block rates.
 
 ### Database Connectivity
 
@@ -249,11 +347,13 @@ Database credentials are loaded from:
 
 Docker Compose is used to run the local ClickHouse service.
 
+The Airflow container receives the required ClickHouse connection configuration through its environment.
+
 ## Run Locally
 
 Open the `CogniStream` folder in VS Code.
 
-The application uses separate terminals for the database, backend, and frontend.
+The application uses separate services for ClickHouse, Airflow, FastAPI, and the React frontend.
 
 ### Prerequisites
 
@@ -264,31 +364,37 @@ The application uses separate terminals for the database, backend, and frontend.
 
 ### 1. Start ClickHouse
 
-Make sure Docker Desktop is running.
-
-From the project root, start ClickHouse:
-
 ```powershell
 docker compose --env-file infrastructure/clickhouse/.env -f infrastructure/clickhouse/docker-compose.yml up -d
 ```
 
-Verify the container:
+Verify:
 
 ```powershell
 docker ps
 ```
 
-The ClickHouse service uses:
+ClickHouse services:
 
 - HTTP port: `8123`
 - Native port: `9000`
 - Database: `cognistream`
 
-The local `.env` file must contain the configured ClickHouse credentials.
+### 2. Start Airflow
 
-### 2. Start the FastAPI Backend
+```powershell
+docker compose -f .\airflow\docker-compose.yml up -d
+```
 
-Open Terminal 1 in the project root:
+Airflow interface:
+
+http://localhost:8080
+
+### 3. Start the FastAPI Backend
+
+Open Terminal 1 in the project root.
+
+Activate the virtual environment:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
@@ -310,7 +416,7 @@ Backend URLs:
 
 Keep Terminal 1 running.
 
-### 3. Start the React Frontend
+### 4. Start the React Frontend
 
 Open Terminal 2 and navigate to the frontend directory:
 
@@ -338,7 +444,7 @@ Keep Terminal 2 running.
 
 ## Rebuild the Analytics Reports
 
-To regenerate the dataset and analytical reports, run these commands in order from the project root:
+To regenerate the dataset and analytical reports manually, run these commands in order from the project root:
 
 ```powershell
 .\.venv\Scripts\python.exe ingestion/mock_data_generator.py
@@ -353,7 +459,7 @@ To regenerate the dataset and analytical reports, run these commands in order fr
 
 Regenerating mock data changes the input and may change all downstream results.
 
-**Important:** Regenerating the CSV reports does not automatically synchronize the ClickHouse tables. The current database loading process is separate.
+**Important:** Running the scripts manually rebuilds CSV reports but does not itself synchronize ClickHouse. The Airflow DAG performs the dashboard synchronization as its final task.
 
 ## API Endpoints
 
@@ -430,8 +536,6 @@ CogniStream includes an automated testing suite built using Pytest and FastAPI T
 
 ### Running Tests
 
-Run the complete test suite from the project root:
-
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v
 ```
@@ -444,17 +548,40 @@ The warning relates to a Starlette TestClient dependency deprecation and does no
 
 The ClickHouse API tests use mocked database responses to verify endpoint behavior.
 
+## Airflow Pipeline Verification
+
+The initial end-to-end Airflow integration test completed successfully.
+
+| Verification | Result |
+|---|---|
+| DAG Import Check | No import errors |
+| DAG Registration | Successful |
+| DAG Unpause | Successful |
+| Manual DAG Trigger | Successful |
+| Raw Data Validation | Success |
+| Data Cleaning | Success |
+| Activity Metrics | Success |
+| Flow-State Detection | Success |
+| Context-Switch Analysis | Success |
+| Cognitive-Load Analysis | Success |
+| Dashboard Data Generation | Success |
+| ClickHouse Synchronization | Success |
+
+**All 8 pipeline tasks completed successfully in the verified manual DAG run.**
+
+The ClickHouse dashboard table was subsequently checked and contained five developer records.
+
 ## Planned Improvements
 
-- Implement Apache Airflow DAGs for automated workflow orchestration.
-- Automate ingestion and synchronization of processed analytics into ClickHouse.
-- Integrate authorized real-world developer activity sources.
+- Integrate authorized real-world developer activity sources such as GitHub, Jira, Slack, and IDE activity data.
 - Improve flow-state detection and evaluate it against varied activity patterns.
 - Review and refine the experimental cognitive-load scoring method.
 - Add stronger data-quality checks and validation reports.
-- Introduce incremental database updates.
-- Improve authentication, security, and access control.
+- Introduce incremental database updates and synchronization.
+- Improve dashboard performance and bundle optimization.
+- Add stronger authentication, security, and access control.
 - Improve deployment and production readiness.
+- Expand monitoring and failure-recovery capabilities for scheduled workflows.
 
 ## Privacy and Responsible Use
 
@@ -471,7 +598,7 @@ If real developer activity data is introduced:
 
 ## Project Status
 
-**Current milestone: Core application implemented, ClickHouse integrated, and automated tests passing.**
+**Current milestone: Core application implemented, Airflow orchestration integrated, ClickHouse synchronization verified, and automated tests passing.**
 
 ### Completed Components
 
@@ -488,6 +615,10 @@ If real developer activity data is introduced:
 - FastAPI backend with CSV and ClickHouse endpoints.
 - Interactive React dashboard connected to ClickHouse.
 - Developer comparisons and CSV downloads.
+- Apache Airflow Docker-based orchestration.
+- Scheduled analytics DAG.
+- Automated dashboard synchronization into ClickHouse.
+- Successful end-to-end Airflow pipeline execution.
 - Automated test suite with 48 passing tests.
 - Technical documentation covering architecture, API endpoints, and analytical methodology.
 
@@ -498,16 +629,19 @@ If real developer activity data is introduced:
 - Frontend production build: Successful.
 - Local API and dashboard integration: Verified.
 - ClickHouse database connectivity: Verified.
+- Airflow DAG import: No errors.
+- Airflow pipeline execution: **8 of 8 tasks successful**.
+- ClickHouse dashboard records: **5 verified**.
 
 ### Remaining Work
 
-- Apache Airflow workflow orchestration.
-- Automated synchronization of analytics into ClickHouse.
 - Real-world activity data integration with appropriate consent.
 - Further analytical validation.
-- Production deployment and performance optimization.
+- Incremental data synchronization.
+- Production security and deployment.
+- Performance optimization and expanded monitoring.
 
-**Project status:** Core implementation and ClickHouse integration are complete. Automated orchestration, live data integrations, and production deployment remain future work.
+**Project status:** Core implementation and automated orchestration are implemented and verified in the local development environment. Real-world data integration and production deployment remain future work.
 
 ---
 
