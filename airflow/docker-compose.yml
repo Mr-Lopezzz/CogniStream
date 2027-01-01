@@ -1,0 +1,34 @@
+﻿services:
+  airflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cognistream-airflow:3.4.1
+    container_name: cognistream-airflow
+    restart: unless-stopped
+    command: standalone
+
+    ports:
+      - "8080:8080"
+
+    env_file:
+      - ../infrastructure/clickhouse/.env
+
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      PYTHONPATH: /opt/cognistream
+
+    volumes:
+      - airflow_data:/opt/airflow
+      - ./dags:/opt/airflow/dags
+      - ../processing:/opt/cognistream/processing
+      - ../data:/opt/cognistream/data
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    mem_limit: 2g
+    cpus: 2.0
+
+volumes:
+  airflow_data:
